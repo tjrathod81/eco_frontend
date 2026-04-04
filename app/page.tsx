@@ -1,4 +1,7 @@
+import Link from 'next/link';
+
 export default function Home() 
+
 {
   return (
     <main className="min-h-screen bg-white">
@@ -14,12 +17,16 @@ export default function Home()
           future for all living beings.
         </p>
         <div className="flex gap-6 justify-center flex-wrap">
-          <button className="bg-green-600 text-white px-10 py-4 rounded-xl font-bold shadow-lg hover:bg-green-700 transition-all">
-            Explore Resources
-          </button>
-          <button className="bg-white border-2 border-red-500 text-red-500 px-10 py-4 rounded-xl font-bold hover:bg-red-50 transition-all">
-            Report an Incident
-          </button>
+          <Link href="/education">
+            <button className="bg-green-600 text-white px-10 py-4 rounded-xl font-bold shadow-lg hover:bg-green-700 transition-all">
+              Explore Resources
+            </button>
+          </Link>
+          <Link href="/user/report">
+            <button className="bg-white border-2 border-red-500 text-red-500 px-10 py-4 rounded-xl font-bold hover:bg-red-50 transition-all">
+              Report an Incident
+            </button>
+          </Link>
         </div>
       </section>
 
@@ -67,9 +74,11 @@ export default function Home()
       <section className="py-20 bg-green-700 text-white text-center">
         <h2 className="text-4xl font-bold mb-6">Ready to make a difference?</h2>
         <p className="text-green-100 mb-10 text-lg">Every small action counts towards a bigger change.</p>
-        <button className="bg-white text-green-700 px-12 py-4 rounded-full font-bold text-lg hover:bg-gray-100 transition-all">
-          Join Our Community
-        </button>
+        <Link href="/auth/login">
+          <button className="bg-white text-green-700 px-12 py-4 rounded-full font-bold text-lg hover:bg-gray-100 transition-all">
+            Join Our Community
+          </button>
+        </Link>
       </section>
     </main>
   );
