@@ -6,20 +6,22 @@ export default function PlantationHub() {
     const [liveEvents, setLiveEvents] = useState<any[]>([]);
     const [msg, setMsg] = useState("");
 
-    // Load Live Events for Volunteering
+    // Set today's date for the "Organize" calendar restriction
+    const today = new Date().toISOString().split('T')[0];
+
     useEffect(() => {
-        fetch("http://localhost/eco-backend/admin/getEvents.php")
+        // --- UPDATED URL: Fetch only active events for the User ---
+        fetch("http://localhost/eco-backend/user/get_active_events.php")
             .then(res => res.json())
             .then(data => setLiveEvents(data))
             .catch(err => console.error("Error:", err));
     }, []);
 
-    // ONE FUNCTION for both Organize (Event) and Volunteer (Join)
     const handleRequest = async (type: string, refId: number | null = null, formData: any = null) => {
         const payload = {
-            type: type, // 'Event' or 'Volunteer'
+            type: type,
             reference_id: refId,
-            details: formData // Only used for 'Event' type
+            details: formData 
         };
 
         const res = await fetch("http://localhost/eco-backend/user/submit_request.php", {
@@ -30,7 +32,8 @@ export default function PlantationHub() {
         
         if(data.success) {
             setMsg(type === 'Event' ? "Proposal sent to Admin!" : "Volunteer request sent!");
-            if(type === 'Volunteer') alert("Request submitted to Admin.");
+        } else {
+            alert("Error: " + data.error);
         }
     };
 
@@ -42,7 +45,7 @@ export default function PlantationHub() {
             </header>
 
             <div style={s.mainGrid}>
-                {/* FORM: ORGANIZE (Adds to 'requests' table) */}
+                {/* ORGANIZE DRIVE: USER CANNOT CHOOSE PAST DATES */}
                 <div style={s.card}>
                     <h2 style={s.h2}>Organize a Drive</h2>
                     {msg && <div style={s.alert}>{msg}</div>}
@@ -54,16 +57,25 @@ export default function PlantationHub() {
                     }} style={s.form}>
                         <input name="title" type="text" placeholder="Event Title" style={s.input} required />
                         <input name="location" type="text" placeholder="Location" style={s.input} required />
-                        <input name="date" type="date" style={s.input} required />
+                        
+                        {/* CALENDAR RESTRICTION: Blocks previous date, month, year */}
+                        <input 
+                            name="date" 
+                            type="date" 
+                            min={today} 
+                            style={s.input} 
+                            required 
+                        />
+                        
                         <textarea name="description" placeholder="Describe your plan..." style={s.textarea} required />
                         <button type="submit" style={s.btnPrimary}>Submit Proposal</button>
                     </form>
                 </div>
 
-                {/* LIST: VOLUNTEER (Adds to 'requests' table with reference_id) */}
+                {/* VOLUNTEER LIST: ONLY SHOWS FUTURE EVENTS */}
                 <div style={s.card}>
                     <h2 style={s.h2}>Active Events</h2>
-                    {liveEvents.map((ev, i) => (
+                    {liveEvents.length > 0 ? liveEvents.map((ev, i) => (
                         <div key={i} style={s.eventRow}>
                             <div>
                                 <strong>{ev.title}</strong>
@@ -71,11 +83,11 @@ export default function PlantationHub() {
                             </div>
                             <button onClick={() => handleRequest('Volunteer', ev.id)} style={s.btnSec}>Join</button>
                         </div>
-                    ))}
+                    )) : <p style={{color: '#888'}}>No upcoming events at this time.</p>}
                 </div>
             </div>
 
-            {/* R&D LONG INFO SECTION */}
+            {/* R&D Section */}
             <section style={s.rndSection}>
                 <h2 style={{textAlign: 'center', fontSize: '3rem', marginBottom: '40px'}}>Plantation R&D</h2>
                 <div style={s.rndBlock}>
@@ -83,13 +95,6 @@ export default function PlantationHub() {
                     <div style={{flex: 1}}>
                         <h3>Miyawaki Method</h3>
                         <p>Our research focuses on 10x faster growth by planting native saplings in ultra-high density. This triggers natural competition and creates a self-sustaining forest canopy in 2 years.</p>
-                    </div>
-                </div>
-                <div style={{...s.rndBlock, flexDirection: 'row-reverse'}}>
-                    <img src="https://images.unsplash.com/photo-1500485035515-3eeae1d3972c?w=800" style={s.rndImg} alt="Soil" />
-                    <div style={{flex: 1}}>
-                        <h3>Soil Biome Restoration</h3>
-                        <p>We use microbial inoculants to restore soil health. Before any plantation event, we analyze local nitrogen levels to ensure a 98% survival rate for native trees.</p>
                     </div>
                 </div>
             </section>

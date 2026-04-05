@@ -18,7 +18,7 @@ const MemberEvents: React.FC = () => {
     } catch (err) {
       console.error("Error fetching events:", err);
       // Fallback for UI testing
-      setEvents([{ id: 1, title: "Sample Event", location: "Bhuj", date: "2026-05-10", status: "Coming soon", description: "Tree plantation drive." }]);
+      setEvents([{ id: 1, title: "Sample Event", location: "Bhuj", date: "2026-04-05", status: "Coming soon", description: "Tree plantation drive." }]);
     } finally {
       setLoading(false);
     }
@@ -39,13 +39,13 @@ const MemberEvents: React.FC = () => {
       const res = await fetch('http://localhost/eco-backend/member/send_report.php', {
         method: 'POST',
         headers: {
-            'Content-Type': 'application/json', // <--- VERY IMPORTANT
+            'Content-Type': 'application/json',
         },
         body: JSON.stringify({ 
             message: reportMessage, 
             type: 'Member Request' 
         }),
-        });
+      });
       const result = await res.json();
       alert("Request sent to Admin Reports!");
     } catch (err) {
@@ -87,31 +87,46 @@ const MemberEvents: React.FC = () => {
             <p>Loading events...</p>
           ) : (
             <div style={styles.grid}>
-              {events.map((event) => (
-                <div key={event.id} style={styles.card}>
-                  <div style={styles.cardHeader}>
-                    <span style={{ 
-                        ...styles.badge, 
-                        backgroundColor: event.status === 'Done' ? '#2ecc71' : '#f1c40f' 
-                    }}>
-                      {event.status}
-                    </span>
-                    <h4 style={{ margin: '10px 0 5px 0', color: '#14261c' }}>{event.title}</h4>
+              {events.map((event) => {
+                // Check if the event is happening today
+                const eventDate = new Date(event.date).toDateString();
+                const todayDate = new Date().toDateString();
+                const isToday = eventDate === todayDate;
+
+                return (
+                  <div key={event.id} style={styles.card}>
+                    <div style={styles.cardHeader}>
+                      <div style={{display: 'flex', gap: '5px'}}>
+                        <span style={{ 
+                            ...styles.badge, 
+                            backgroundColor: event.status === 'Done' ? '#2ecc71' : '#f1c40f' 
+                        }}>
+                          {event.status}
+                        </span>
+                        {/* Show RED badge if the event is today */}
+                        {isToday && (
+                          <span style={{ ...styles.badge, backgroundColor: '#e74c3c' }}>
+                            Today
+                          </span>
+                        )}
+                      </div>
+                      <h4 style={{ margin: '10px 0 5px 0', color: '#14261c' }}>{event.title}</h4>
+                    </div>
+                    <div style={styles.cardBody}>
+                      <p style={styles.infoText}>📍 <strong>Location:</strong> {event.location}</p>
+                      <p style={styles.infoText}>🗓️ <strong>Date:</strong> {event.date}</p>
+                      <p style={styles.descText}>{event.description}</p>
+                      
+                      <button 
+                        onClick={() => requestVolunteers(event.title)} 
+                        style={styles.requestBtn}
+                      >
+                        🙋 Request Volunteers
+                      </button>
+                    </div>
                   </div>
-                  <div style={styles.cardBody}>
-                    <p style={styles.infoText}>📍 <strong>Location:</strong> {event.location}</p>
-                    <p style={styles.infoText}>🗓️ <strong>Date:</strong> {event.date}</p>
-                    <p style={styles.descText}>{event.description}</p>
-                    
-                    <button 
-                      onClick={() => requestVolunteers(event.title)} 
-                      style={styles.requestBtn}
-                    >
-                      🙋 Request Volunteers
-                    </button>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
@@ -146,4 +161,4 @@ const styles: { [key: string]: React.CSSProperties } = {
   requestBtn: { width: '100%', padding: '10px', marginTop: '15px', background: '#e67e22', color: '#fff', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' }
 };
 
-export default MemberEvents;    
+export default MemberEvents;

@@ -1,13 +1,26 @@
 "use client";
 
-
 import Link from 'next/link';
 import React, { useState, useEffect } from 'react';
 
-// --- STYLES (Pure CSS-in-JS to avoid external CSS files/libraries) ---
+// --- STYLES ---
 const styles = {
     page: { fontFamily: "'Segoe UI', Roboto, sans-serif", backgroundColor: '#f4f7f6', color: '#2d3436', margin: 0 },
-    nav: { display: 'flex', justifyContent: 'space-between', padding: '20px 5%', backgroundColor: '#fff', boxShadow: '0 2px 10px rgba(0,0,0,0.1)', position: 'sticky' as 'sticky', top: 0, zIndex: 1000 },
+    nav: { 
+        display: 'flex', 
+        justifyContent: 'space-between', 
+        alignItems: 'center',
+        padding: '20px 5%', 
+        backgroundColor: '#fff', 
+        boxShadow: '0 2px 10px rgba(0,0,0,0.1)', 
+        position: 'sticky' as 'sticky', 
+        top: 0, 
+        zIndex: 1000 
+    },
+    logo: { fontSize: '1.5rem', fontWeight: 'bold', color: '#2d6a4f', textDecoration: 'none' },
+    navLinks: { display: 'flex', gap: '50px', alignItems: 'center' }, // 50px SPACE
+    navItem: { textDecoration: 'none', color: '#2d3436', fontWeight: '500' },
+
     hero: { 
         height: '80vh', 
         backgroundImage: 'linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url("https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?q=80&w=2000")', 
@@ -16,21 +29,57 @@ const styles = {
     },
     section: { padding: '80px 10%' },
     title: { fontSize: '2.5rem', color: '#1b4332', marginBottom: '20px' },
+    
     cardGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '25px', marginTop: '40px' },
-    card: { backgroundColor: '#fff', padding: '30px', borderRadius: '15px', boxShadow: '0 5px 15px rgba(0,0,0,0.05)', textAlign: 'center' as 'center' },
+    card: { 
+        backgroundColor: '#fff', 
+        padding: '0 0 30px 0', // Remove top padding for image
+        borderRadius: '20px', 
+        boxShadow: '0 5px 15px rgba(0,0,0,0.05)', 
+        textAlign: 'center' as 'center',
+        display: 'flex',
+        flexDirection: 'column' as 'column',
+        justifyContent: 'space-between',
+        height: '450px', // Slightly taller to fit images
+        transition: '0.3s',
+        overflow: 'hidden'
+    },
+    cardImg: { width: '100%', height: '180px', objectFit: 'cover' as 'cover' },
+    cardContent: { padding: '0 25px' },
+
+    emergencySection: { 
+        backgroundColor: '#fff', 
+        borderRadius: '25px', 
+        padding: '40px', 
+        boxShadow: '0 10px 30px rgba(0,0,0,0.08)', 
+        marginTop: '40px', 
+        border: '1px solid #ffe8e6' 
+    },
+    externalLinkBox: {
+        display: 'flex', 
+        alignItems: 'center', 
+        gap: '20px', 
+        backgroundColor: '#fdf2f2', 
+        padding: '20px', 
+        borderRadius: '15px', 
+        marginBottom: '15px', 
+        textDecoration: 'none',
+        color: '#2d3436', 
+        transition: '0.3s'
+    },
+    externalLogo: { width: '50px', height: '50px', objectFit: 'contain' as 'contain' },
+
     btn: { padding: '12px 30px', backgroundColor: '#2d6a4f', color: '#fff', border: 'none', borderRadius: '8px', cursor: 'pointer', fontSize: '1rem', fontWeight: 'bold' as 'bold', transition: '0.3s' },
-    infoBlock: { display: 'flex', flexWrap: 'wrap' as 'wrap', gap: '50px', alignItems: 'center', margin: '50px 0' },
     sideImg: { width: '100%', maxWidth: '550px', borderRadius: '20px', boxShadow: '0 15px 30px rgba(0,0,0,0.2)' },
-    statusBadge: { padding: '5px 12px', borderRadius: '20px', fontSize: '0.8rem', backgroundColor: '#e1eedd', color: '#1b4332', fontWeight: 'bold' as 'bold' }
+    statusBadge: { padding: '5px 12px', borderRadius: '20px', fontSize: '0.8rem', backgroundColor: '#e1eedd', color: '#1b4332', fontWeight: 'bold' as 'bold' },
+    infoBlock: { display: 'flex', alignItems: 'center', gap: '40px' }
 };
 
 export default function UserDashboard() {
     const [reports, setReports] = useState([]);
     const [loading, setLoading] = useState(true);
 
-    // FETCH DATA FROM PHP BACKEND
     useEffect(() => {
-        // Change this URL to your actual PHP path (e.g., http://localhost/project/api/get_user_info.php)
         fetch('http://localhost/eco-backend/user/user_dashboard.php')
             .then(res => res.json())
             .then(data => {
@@ -46,93 +95,113 @@ export default function UserDashboard() {
     return (
         <div style={styles.page}>
         
-    
-            {/* Hero Section */}
+
             <header style={styles.hero}>
-                <h1 style={{ fontSize: '4rem', marginBottom: '10px' }}>Welcome, Protector</h1>
-                <p style={{ fontSize: '1.3rem', maxWidth: '800px' }}>
-                    You are now part of a community dedicated to preserving nature and protecting the voiceless. 
-                    Explore resources, report incidents, and stay updated.
+                <h1 style={{ fontSize: '4.5rem', marginBottom: '10px' }}>Welcome, Protector</h1>
+                <p style={{ fontSize: '1.4rem', maxWidth: '800px' }}>
+                    Securing a sustainable future through vigilance and community action.
                 </p>
                 <div style={{ marginTop: '30px' }}>
                     <button style={styles.btn} onClick={() => window.scrollTo({ top: 800, behavior: 'smooth' })}>View Dashboard</button>
                 </div>
             </header>
 
-            {/* Quick Actions Section */}
             <section style={styles.section}>
                 <h2 style={{ ...styles.title, textAlign: 'center' }}>Take Action Today</h2>
                 <div style={styles.cardGrid}>
-                    <Link href="/user/report">
-                        <div style={styles.card}>   
-                            <div style={{ fontSize: '3rem' }}></div>
-                            <h3>Report Cruelty</h3>
-                            <p>Submit evidence of animal harm or tree cutting.</p>
-                            <button style={styles.btn}>New Report</button>
+                    
+                    {/* REPORT CARD */}
+                    <Link href="/user/report" style={{ textDecoration: 'none' }}>
+                        <div style={styles.card} onMouseEnter={(e) => e.currentTarget.style.transform = 'translateY(-10px)'} onMouseLeave={(e) => e.currentTarget.style.transform = 'translateY(0)'}>
+                            <img src="https://images.unsplash.com/photo-1589829545856-d10d557cf95f?q=80&w=800" style={styles.cardImg} alt="Reporting" />
+                            <div style={styles.cardContent}>
+                                <h3>Incident Reporting</h3>
+                                <p style={{color: '#666', fontSize: '0.9rem'}}>Submit verified evidence of animal cruelty or environmental violations.</p>
+                            </div>
+                            <button style={styles.btn}>File Report</button>
                         </div>
                     </Link>
-                    <Link href="/user/eventorg">
-                        <div style={styles.card}>
-                            <div style={{ fontSize: '3rem' }}>                          </div>
-                            <h3>Plantation Event</h3>
-                            <p>Host or join a tree-planting drive in your area.</p>
-                            <button style={styles.btn}>Organize</button>
+
+                    {/* EVENT CARD */}
+                    <Link href="/user/eventorg" style={{ textDecoration: 'none' }}>
+                        <div style={styles.card} onMouseEnter={(e) => e.currentTarget.style.transform = 'translateY(-10px)'} onMouseLeave={(e) => e.currentTarget.style.transform = 'translateY(0)'}>
+                            <img src="https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?q=80&w=800" style={styles.cardImg} alt="Planting" />
+                            <div style={styles.cardContent}>
+                                <h3>Plantation Drives</h3>
+                                <p style={{color: '#666', fontSize: '0.9rem'}}>Coordinate community efforts to restore local green canopies.</p>
+                            </div>
+                            <button style={styles.btn}>Organize Drive</button>
                         </div>
                     </Link>
-                    <Link href="/user/knowlwdge">
-                        <div style={styles.card}>
-                            <div style={{ fontSize: '3rem' }}></div>
-                            <h3>Knowledge Hub</h3>
-                            <p>Read the latest articles on Cow Protection.</p>
-                            <button style={styles.btn}>Read Now</button>
+
+                    {/* KNOWLEDGE CARD */}
+                    <Link href="/user/knowlwdge" style={{ textDecoration: 'none' }}>
+                        <div style={styles.card} onMouseEnter={(e) => e.currentTarget.style.transform = 'translateY(-10px)'} onMouseLeave={(e) => e.currentTarget.style.transform = 'translateY(0)'}>
+                            <img src="https://images.unsplash.com/photo-1532012197267-da84d127e765?q=80&w=800" style={styles.cardImg} alt="Knowledge" />
+                            <div style={styles.cardContent}>
+                                <h3>Knowledge Hub</h3>
+                                <p style={{color: '#666', fontSize: '0.9rem'}}>Access educational resources and legal guidelines for protection.</p>
+                            </div>
+                            <button style={styles.btn}>Access Library</button>
                         </div>
                     </Link>
+
+                </div>
+
+                <div style={styles.emergencySection}>
+                    <h3 style={{ color: '#cf1322', marginTop: 0 }}>⚠️ Emergency External Reporting</h3>
+                    <p style={{ color: '#434343', marginBottom: '25px' }}>If immediate intervention is required, use these official portals:</p>
+                    
+                    <a href="https://www.peta.org/about-peta/contact-peta/report-cruelty/" target="_blank" style={styles.externalLinkBox}>
+                        <img src="https://upload.wikimedia.org/wikipedia/en/thumb/c/c6/PETA_logo.svg/1200px-PETA_logo.svg.png" alt="PETA" style={styles.externalLogo} />
+                        <div>
+                            <strong style={{display: 'block'}}>PETA Global</strong>
+                            <span style={{fontSize: '0.9rem', color: '#666'}}>International cruelty response ↗</span>
+                        </div>
+                    </a>
+
+                    <a href="https://forests.gujarat.gov.in/contacts.htm" target="_blank" style={styles.externalLinkBox}>
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Emblem_of_India.svg/800px-Emblem_of_India.svg.png" alt="Gujarat Forest" style={styles.externalLogo} />
+                        <div>
+                            <strong style={{display: 'block'}}>Gujarat Forest Department</strong>
+                            <span style={{fontSize: '0.9rem', color: '#666'}}>State Forest Authority contacts ↗</span>
+                        </div>
+                    </a>
                 </div>
             </section>
 
-            {/* Detailed Content Section 1: Education */}
+            {/* Rest of your Education and Activity sections as per original... */}
             <section style={{ ...styles.section, backgroundColor: '#fff' }}>
                 <div style={styles.infoBlock}>
-                    <img src="https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?q=80&w=800" style={styles.sideImg} alt="Nature" />
+                    <img src="https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?q=80&w=800" style={styles.sideImg} alt="Impact" />
                     <div style={{ flex: 1, minWidth: '300px' }}>
-                        <h2 style={styles.title}>Learn & Protect</h2>
+                        <h2 style={styles.title}>Education & Impact</h2>
                         <p style={{ fontSize: '1.1rem', color: '#636e72' }}>
-                            Our **Education Module** provides deep insights into Waste Management and Animal First Aid. 
-                            Understanding the signs of animal distress is the first step toward saving a life.
+                            Our Education Module provides insights into ecological restoration and animal first aid.
                         </p>
-                        <ul style={{ paddingLeft: '20px', color: '#2d6a4f', fontWeight: '500' }}>
-                            <li>Proper cow welfare guidelines</li>
-                            <li>How to handle stray animal emergencies</li>
-                            <li>Effective waste segregation techniques</li>
-                        </ul>
-                        <button style={{ ...styles.btn, backgroundColor: '#1b4332', marginTop: '20px' }}>Explore Education</button>
+                        <Link href="/education">
+                            <button style={{ ...styles.btn, backgroundColor: '#1b4332', marginTop: '20px' }}>Explore Education</button>
+                        </Link>
                     </div>
                 </div>
             </section>
 
-            {/* Recent Reports / Dynamic Data Section */}
             <section style={styles.section}>
-                <h2 style={styles.title}>Your Recent Activity</h2>
+                <h2 style={styles.title}>Recent Activity</h2>
                 <div style={{ backgroundColor: '#fff', borderRadius: '15px', padding: '20px', boxShadow: '0 2px 10px rgba(0,0,0,0.05)' }}>
-                    {loading ? (
-                        <p>Fetching your data from the system...</p>
-                    ) : reports.length > 0 ? (
+                    {loading ? <p>Loading activity logs...</p> : reports.length > 0 ? (
                         reports.map((report: any) => (
                             <div key={report.id} style={{ display: 'flex', justifyContent: 'space-between', padding: '15px', borderBottom: '1px solid #eee' }}>
                                 <div>
                                     <span style={{ fontWeight: 'bold' }}>{report.title}</span>
-                                    <p style={{ margin: '5px 0 0', fontSize: '0.9rem', color: '#7f8c8d' }}>Filed on: {report.date}</p>
+                                    <p style={{ margin: '5px 0 0', fontSize: '0.9rem', color: '#7f8c8d' }}>ID: #{report.id} | {report.date}</p>
                                 </div>
                                 <span style={styles.statusBadge}>{report.status}</span>
                             </div>
                         ))
-                    ) : (
-                        <p>No reports found. Start by making your first report!</p>
-                    )}
+                    ) : <p>No records found.</p>}
                 </div>
             </section>
-
-        
         </div>
     );
 }

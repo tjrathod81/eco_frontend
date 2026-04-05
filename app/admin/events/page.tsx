@@ -3,23 +3,16 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
-// Status Badge Component
+// Updated Status Badge Component
 const StatusBadge = ({ status }: { status: string }) => {
   const badgeStyles: any = {
     Done: { bg: '#dcfce7', text: '#166534' },
-    "In Process": { bg: '#dbeafe', text: '#1e40af' },
+    "Coming soon": { bg: '#dbeafe', text: '#1e40af' },
     Pending: { bg: '#fef3c7', text: '#92400e' },
   };
   const current = badgeStyles[status] || badgeStyles.Pending;
   return (
-    <span style={{ 
-        background: current.bg, 
-        color: current.text, 
-        padding: '5px 12px', 
-        borderRadius: '20px', 
-        fontSize: '11px', 
-        fontWeight: 'bold' 
-    }}>
+    <span style={{ background: current.bg, color: current.text, padding: '5px 12px', borderRadius: '20px', fontSize: '11px', fontWeight: 'bold' }}>
       {status}
     </span>
   );
@@ -30,6 +23,9 @@ export default function AdminEvents() {
   const [search, setSearch] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [formData, setFormData] = useState({ id: null, title: '', description: '', location: '', date: '', status: 'Pending' });
+
+  // Get today's date in YYYY-MM-DD format for the 'min' attribute
+  const today = new Date().toISOString().split('T')[0];
 
   const fetchData = async () => {
     const res = await fetch("http://localhost/eco-backend/admin/getEvents.php");
@@ -43,6 +39,13 @@ export default function AdminEvents() {
 
   const handleSubmit = async (e: any) => {
     e.preventDefault();
+    
+    // Safety check: Don't allow submission of past dates
+    if(formData.date < today) {
+        alert("You cannot create or move an event to a past date.");
+        return;
+    }
+
     const res = await fetch("http://localhost/eco-backend/admin/manageEvents.php", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -63,7 +66,6 @@ export default function AdminEvents() {
 
   return (
     <div style={styles.container}>
-      {/* SIDEBAR */}
       <div style={styles.sidebar}>
         <h2 style={styles.logo}>🌿 EcoSafe</h2>
         <nav style={styles.navStack}>
@@ -76,24 +78,18 @@ export default function AdminEvents() {
         </nav>
       </div>
 
-      {/* MAIN */}
       <div style={styles.main}>
         <div style={styles.header}>
           <h1 style={styles.mainHeading}>Event Management</h1>
           <button 
-            onClick={() => { setFormData({id:null, title:'', description:'', location:'', date:'', status:'Pending'}); setIsModalOpen(true); }} 
+            onClick={() => { setFormData({id:null, title:'', description:'', location:'', date: today, status:'Pending'}); setIsModalOpen(true); }} 
             style={styles.addBtn}
           >
             + Create Event
           </button>
         </div>
 
-        <input 
-            placeholder=" Search events..." 
-            style={styles.searchInput} 
-            value={search} 
-            onChange={e => setSearch(e.target.value)} 
-        />
+        <input placeholder="Search events..." style={styles.searchInput} value={search} onChange={e => setSearch(e.target.value)} />
 
         <div style={styles.tableWrapper}>
           <table style={styles.table}>
@@ -117,7 +113,12 @@ export default function AdminEvents() {
                   <td style={styles.td}>{e.date}</td>
                   <td style={styles.td}><StatusBadge status={e.status} /></td>
                   <td style={styles.td}>
-                    <button onClick={() => { setFormData(e); setIsModalOpen(true); }} style={styles.editBtn}>Edit</button>
+                    {/* RULE: If status is 'Done', disable or hide the Edit button */}
+                    {e.status !== "Done" ? (
+                        <button onClick={() => { setFormData(e); setIsModalOpen(true); }} style={styles.editBtn}>Edit</button>
+                    ) : (
+                        <span style={{fontSize: '12px', color: '#999', marginRight: '8px'}}>Completed</span>
+                    )}
                     <button onClick={() => deleteItem(e.id)} style={styles.delBtn}>Delete</button>
                   </td>
                 </tr>
@@ -127,19 +128,24 @@ export default function AdminEvents() {
         </div>
       </div>
 
-      {/* MODAL */}
       {isModalOpen && (
         <div style={styles.overlay}>
           <form style={styles.modal} onSubmit={handleSubmit}>
             <h2 style={styles.modalHeading}>{formData.id ? "Edit Event" : "New Event"}</h2>
-            
             <input placeholder="Title" value={formData.title} style={styles.input} onChange={v => setFormData({...formData, title: v.target.value})} required />
-            
             <textarea placeholder="Description" value={formData.description} style={{...styles.input, height: '80px'}} onChange={v => setFormData({...formData, description: v.target.value})} />
-            
             <input placeholder="Location" value={formData.location} style={styles.input} onChange={v => setFormData({...formData, location: v.target.value})} required />
             
-            <input type="date" value={formData.date} style={styles.input} onChange={v => setFormData({...formData, date: v.target.value})} required />
+            {/* DATE PICKER WITH PAST DATE BLOCKING */}
+            <label style={{fontSize: '12px', color: '#666'}}>Event Date (Cannot be in the past)</label>
+            <input 
+                type="date" 
+                min={today} 
+                value={formData.date} 
+                style={styles.input} 
+                onChange={v => setFormData({...formData, date: v.target.value})} 
+                required 
+            />
             
             <select value={formData.status} style={styles.input} onChange={v => setFormData({...formData, status: v.target.value})}>
                 <option value="Pending">Pending</option>
@@ -158,7 +164,7 @@ export default function AdminEvents() {
   );
 }
 
-// - ---
+// Styles remain the same as your previous version...
 const styles: any = {
   container: { display: 'flex', minHeight: '100vh', background: '#f8f9fa', fontFamily: "'Inter', sans-serif" },
   sidebar: { width: '260px', background: '#1b2e24', color: 'white', padding: '30px', boxShadow: '2px 0 10px rgba(0,0,0,0.1)' },
